@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luna — Suivi de cycle menstruel & bien-être féminin</title>
+<meta name="description" content="Luna : suis ton cycle menstruel, prédit tes prochaines règles, ton ovulation et ta fenêtre fertile. Astuces bien-être pour chaque phase.">
+<meta name="keywords" content="cycle menstruel, règles, ovulation, bien-être féminin, tracker cycle, fertilité, SPM">
+<meta property="og:title" content="Luna — Ton cycle, ta force">
+<meta property="og:description" content="Application gratuite de suivi du cycle menstruel avec prédictions et conseils bien-être.">
+<meta name="robots" content="index, follow">
+
+<!-- ✅ REMPLACE ca-pub-XXXXXXXXXXXXXXXX par ton vrai ID AdSense après approbation -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fdf6f0;
+  --bg2: #fff9f5;
+  --rose: #e8a0a0;
+  --rose-deep: #c96b6b;
+  --rose-soft: #f5d5d5;
+  --peach: #f4b8a0;
+  --lavender: #c9b8e8;
+  --mint: #a8d5c2;
+  --gold: #d4a853;
+  --text: #3a2a2a;
+  --muted: #9a8080;
+  --card: #ffffff;
+  --ovul: #a8d5c2;
+  --period: #e8a0a0;
+  --fertile: #f4d4b0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* BG decoration */
+body::before {
+  content: '';
+  position: fixed;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(232,160,160,0.15) 0%, transparent 70%);
+  top: -200px; right: -200px;
+  pointer-events: none;
+  border-radius: 50%;
+}
+body::after {
+  content: '';
+  position: fixed;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(201,184,232,0.12) 0%, transparent 70%);
+  bottom: -100px; left: -100px;
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+/* HEADER */
+header {
+  padding: 28px 40px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  animation: fadeDown 0.7s ease forwards;
+}
+
+.logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 300;
+  color: var(--rose-deep);
+  letter-spacing: 2px;
+}
+.logo span { font-style: italic; }
+
+.tagline {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.moon-phase {
+  font-size: 36px;
+  animation: moonFloat 4s ease-in-out infinite;
+}
+@keyframes moonFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* MAIN LAYOUT */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px 60px;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 28px;
+}
+
+@media (max-width: 768px) {
+  .container { grid-template-columns: 1fr; }
+  header { padding: 20px; }
+  .logo { font-size: 26px; }
+}
+
+/* SETUP BANNER */
+.setup-banner {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #e8a0a0, #c9b8e8);
+  border-radius: 20px;
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  animation: fadeUp 0.7s ease 0.2s both;
+  box-shadow: 0 8px 30px rgba(232,160,160,0.25);
+}
+
+.setup-banner h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: white;
+  margin-bottom: 6px;
+}
+.setup-banner p { font-size: 13px; color: rgba(255,255,255,0.85); }
+
+.setup-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.setup-form label {
+  font-size: 12px;
+  color: rgba(255,255,255,0.9);
+  font-weight: 500;
+}
+
+.setup-form input {
+  background: rgba(255,255,255,0.9);
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+}
+
+.setup-form select {
+  background: rgba(255,255,255,0.9);
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+}
+
+.btn-setup {
+  background: white;
+  color: var(--rose-deep);
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-setup:hover { transform: scale(1.03); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+
+/* CALENDAR CARD */
+.calendar-card {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 0 4px 24px rgba(58,42,42,0.06);
+  animation: fadeUp 0.7s ease 0.3s both;
+}
+
+.cal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.cal-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  text-transform: capitalize;
+}
+
+.cal-nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.cal-nav button {
+  background: var(--bg);
+  border: none;
+  border-radius: 8px;
+  width: 32px; height: 32px;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--rose-deep);
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.cal-nav button:hover { background: var(--rose-soft); }
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 8px;
+}
+.cal-weekdays span {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 6px 0;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 13px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s;
+  font-weight: 400;
+}
+.cal-day:hover { background: var(--rose-soft); }
+.cal-day.empty { pointer-events: none; }
+.cal-day.today {
+  font-weight: 700;
+  color: var(--rose-deep);
+  box-shadow: inset 0 0 0 2px var(--rose-deep);
+}
+.cal-day.period {
+  background: var(--period);
+  color: white;
+  font-weight: 600;
+}
+.cal-day.ovulation {
+  background: var(--ovul);
+  color: white;
+  font-weight: 600;
+}
+.cal-day.fertile {
+  background: var(--fertile);
+  color: #8a6030;
+}
+.cal-day.selected {
+  box-shadow: inset 0 0 0 2px var(--rose-deep);
+  font-weight: 700;
+}
+
+/* Legend */
+.cal-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.legend-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+}
+
+/* SIDEBAR */
+.sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+/* Prediction card */
+.pred-card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 4px 24px rgba(58,42,42,0.06);
+  animation: fadeUp 0.7s ease 0.4s both;
+}
+
+.pred-card h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pred-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0e8e8;
+}
+.pred-item:last-child { border-bottom: none; }
+
+.pred-label {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.pred-date {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+.pred-badge {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.badge-rose { background: var(--rose-soft); color: var(--rose-deep); }
+.badge-mint { background: #d4ede6; color: #3a7a62; }
+.badge-gold { background: #f4e8cc; color: #8a6020; }
+
+/* Phase indicator */
+.phase-ring {
+  text-align: center;
+  margin-bottom: 20px;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(232,160,160,0.1), rgba(201,184,232,0.1));
+  border-radius: 16px;
+}
+.phase-emoji { font-size: 40px; margin-bottom: 8px; }
+.phase-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-style: italic;
+  color: var(--rose-deep);
+}
+.phase-desc { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* TIPS SECTION */
+.tips-section {
+  grid-column: 1 / -1;
+  animation: fadeUp 0.7s ease 0.5s both;
+}
+
+.tips-section h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 300;
+  color: var(--text);
+  margin-bottom: 20px;
+  text-align: center;
+}
+.tips-section h2 em { font-style: italic; color: var(--rose-deep); }
+
+.tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.tip-card {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 3px 16px rgba(58,42,42,0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: default;
+  border-top: 3px solid transparent;
+}
+.tip-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(58,42,42,0.1);
+}
+.tip-card.rose { border-top-color: var(--rose); }
+.tip-card.mint { border-top-color: var(--mint); }
+.tip-card.lavender { border-top-color: var(--lavender); }
+.tip-card.gold { border-top-color: var(--gold); }
+.tip-card.peach { border-top-color: var(--peach); }
+
+.tip-icon { font-size: 28px; margin-bottom: 12px; }
+.tip-phase {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.tip-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.tip-text { font-size: 12px; color: var(--muted); line-height: 1.7; }
+
+/* Phase tabs */
+.phase-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.tab-btn {
+  background: var(--card);
+  border: 1px solid #f0e8e8;
+  border-radius: 20px;
+  padding: 7px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: var(--rose-soft);
+  color: var(--rose-deep);
+  border-color: var(--rose-soft);
+}
+
+/* Cycle progress bar */
+.cycle-progress {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px 24px;
+  box-shadow: 0 4px 24px rgba(58,42,42,0.06);
+  animation: fadeUp 0.7s ease 0.45s both;
+}
+.progress-title {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+.progress-bar-bg {
+  height: 10px;
+  background: #f0e8e8;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--rose), var(--lavender), var(--mint));
+  transition: width 0.8s ease;
+}
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Notification popup */
+/* ===== PUBLICITÉS ADSENSE ===== */
+.ad-banner {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 90px;
+  background: #fff;
+  border-radius: 14px;
+  border: 1px dashed #f0e0e0;
+  overflow: hidden;
+  animation: fadeUp 0.7s ease 0.15s both;
+}
+
+.ad-sidebar {
+  background: #fff;
+  border-radius: 14px;
+  border: 1px dashed #f0e0e0;
+  min-height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.ad-inline {
+  grid-column: 1 / -1;
+  background: #fff;
+  border-radius: 14px;
+  border: 1px dashed #f0e0e0;
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.ad-label {
+  font-size: 10px;
+  color: #ccc;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 8px;
+  text-align: center;
+}
+
+/* Publicité responsive */
+.adsbygoogle { display: block; }
+
+.notif {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--rose-deep);
+  color: white;
+  padding: 14px 20px;
+  border-radius: 14px;
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(201,107,107,0.4);
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 100;
+  max-width: 280px;
+}
+.notif.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo"><span>Luna</span></div>
+    <div class="tagline">Ton cycle, ta force</div>
+  </div>
+  <div class="moon-phase" id="moonDisplay">🌙</div>
+</header>
+
+<div class="container">
+
+  <!-- PUBLICITÉ BANDEAU HAUT — 728x90 Leaderboard -->
+  <div class="ad-banner">
+    <ins class="adsbygoogle"
+         style="display:inline-block;width:728px;height:90px"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="1111111111"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <!-- SETUP BANNER -->
+  <div class="setup-banner">
+    <div>
+      <h2>✨ Configure ton cycle</h2>
+      <p>Entre la date de tes dernières règles pour des prédictions personnalisées</p>
+    </div>
+    <div class="setup-form">
+      <div>
+        <label>Dernières règles</label><br>
+        <input type="date" id="lastPeriodInput">
+      </div>
+      <div>
+        <label>Durée du cycle</label><br>
+        <select id="cycleLength">
+          <option value="21">21 jours</option>
+          <option value="24">24 jours</option>
+          <option value="26">26 jours</option>
+          <option value="28" selected>28 jours</option>
+          <option value="30">30 jours</option>
+          <option value="32">32 jours</option>
+          <option value="35">35 jours</option>
+        </select>
+      </div>
+      <div>
+        <label>Durée des règles</label><br>
+        <select id="periodLength">
+          <option value="3">3 jours</option>
+          <option value="4">4 jours</option>
+          <option value="5" selected>5 jours</option>
+          <option value="6">6 jours</option>
+          <option value="7">7 jours</option>
+        </select>
+      </div>
+      <button class="btn-setup" onclick="calculateCycle()">Calculer 🌸</button>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div>
+    <div class="calendar-card">
+      <div class="cal-header">
+        <div class="cal-title" id="calTitle">Mars 2026</div>
+        <div class="cal-nav">
+          <button onclick="prevMonth()">‹</button>
+          <button onclick="nextMonth()">›</button>
+        </div>
+      </div>
+      <div class="cal-weekdays">
+        <span>Lun</span><span>Mar</span><span>Mer</span>
+        <span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--period)"></div>Règles</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--ovul)"></div>Ovulation</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--fertile)"></div>Fenêtre fertile</div>
+        <div class="legend-item"><div class="legend-dot" style="border: 2px solid var(--rose-deep); background:transparent"></div>Aujourd'hui</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <div class="pred-card">
+      <div class="phase-ring" id="phaseRing">
+        <div class="phase-emoji">🌸</div>
+        <div class="phase-name" id="phaseName">Entre les données</div>
+        <div class="phase-desc" id="phaseDesc">pour voir ta phase actuelle</div>
+      </div>
+    </div>
+
+    <div class="pred-card">
+      <h3>🗓 Prédictions</h3>
+      <div class="pred-item">
+        <div>
+          <div class="pred-label">Prochaines règles</div>
+          <div class="pred-date" id="nextPeriodDate">—</div>
+        </div>
+        <span class="pred-badge badge-rose" id="nextPeriodDays">—</span>
+      </div>
+      <div class="pred-item">
+        <div>
+          <div class="pred-label">Ovulation estimée</div>
+          <div class="pred-date" id="ovulationDate">—</div>
+        </div>
+        <span class="pred-badge badge-mint" id="ovulDays">—</span>
+      </div>
+      <div class="pred-item">
+        <div>
+          <div class="pred-label">Fenêtre fertile</div>
+          <div class="pred-date" id="fertileWindow">—</div>
+        </div>
+        <span class="pred-badge badge-gold">💚 Fertile</span>
+      </div>
+      <div class="pred-item">
+        <div>
+          <div class="pred-label">Durée du cycle</div>
+          <div class="pred-date" id="cycleDurationDisplay">— jours</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cycle-progress">
+      <div class="progress-title">Progression du cycle</div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="progress-labels">
+        <span>Règles</span>
+        <span>Folliculaire</span>
+        <span>Ovulation</span>
+        <span>Lutéale</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PUBLICITÉ SIDEBAR — 300x250 Rectangle -->
+  <div class="ad-banner" style="margin-bottom:0">
+    <ins class="adsbygoogle"
+         style="display:block;width:300px;height:250px"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="2222222222"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <!-- TIPS SECTION -->
+  <div class="tips-section">
+    <h2>Astuces pour <em>chaque phase</em></h2>
+
+    <div class="phase-tabs">
+      <button class="tab-btn active" onclick="filterTips('all', this)">Toutes</button>
+      <button class="tab-btn" onclick="filterTips('regles', this)">🌺 Règles</button>
+      <button class="tab-btn" onclick="filterTips('folliculaire', this)">🌱 Folliculaire</button>
+      <button class="tab-btn" onclick="filterTips('ovulation', this)">✨ Ovulation</button>
+      <button class="tab-btn" onclick="filterTips('luteale', this)">🍂 Lutéale</button>
+      <button class="tab-btn" onclick="filterTips('general', this)">💆 Bien-être</button>
+    </div>
+
+    <div class="tips-grid" id="tipsGrid"></div>
+  </div>
+
+  <!-- PUBLICITÉ BAS DE PAGE — 728x90 ou responsive -->
+  <div class="ad-banner">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="3333333333"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+const today = new Date();
+let currentMonth = today.getMonth();
+let currentYear = today.getFullYear();
+let cycleData = {
+  lastPeriod: null,
+  cycleLength: 28,
+  periodLength: 5,
+  periodDates: [],
+  ovulationDate: null,
+  fertileDates: []
+};
+
+const tips = [
+  { phase:'regles', icon:'🛁', color:'rose', title:'Bain chaud relaxant', text:'Un bain tiède avec du sel d\'Epsom et quelques gouttes d\'huile de lavande réduit les crampes et détend les muscles utérins.' },
+  { phase:'regles', icon:'🍵', color:'rose', title:'Tisane anti-crampes', text:'La camomille, le gingembre et la cannelle sont tes alliées. Bois 2 à 3 tasses par jour pour soulager naturellement les douleurs.' },
+  { phase:'regles', icon:'🌡️', color:'rose', title:'Bouillotte magique', text:'Applique une bouillotte sur le bas-ventre 15-20 minutes. La chaleur dilate les vaisseaux et réduit les contractions douloureuses.' },
+  { phase:'regles', icon:'🥗', color:'rose', title:'Alimentation anti-inflammatoire', text:'Privilégie le saumon, les noix, les baies et les légumes verts. Évite l\'alcool, le café et le sucre raffiné qui amplifient les douleurs.' },
+  { phase:'regles', icon:'😴', color:'rose', title:'Respecte ton repos', text:'Ton corps travaille dur. Dors 8h minimum et n\'hésite pas à faire des siestes. La fatigue est normale et physiologique.' },
+  { phase:'folliculaire', icon:'🌱', color:'mint', title:'Énergie en hausse', text:'L\'œstrogène monte ! C\'est le moment idéal pour commencer de nouveaux projets, apprendre quelque chose de nouveau ou faire du sport.' },
+  { phase:'folliculaire', icon:'🏃‍♀️', color:'mint', title:'Sport intense bienvenu', text:'HIIT, course à pied, musculation — ton énergie est au maximum. Ton corps récupère plus vite en phase folliculaire.' },
+  { phase:'folliculaire', icon:'🥦', color:'mint', title:'Booster les œstrogènes naturellement', text:'Mange des graines de lin, du tofu, des brocolis et des agrumes pour soutenir la montée naturelle des œstrogènes.' },
+  { phase:'ovulation', icon:'✨', color:'lavender', title:'Ton pic de confiance', text:'C\'est la période où tu te sens la plus sociable et séduisante. Profite-en pour les rendez-vous importants et les présentations.' },
+  { phase:'ovulation', icon:'💃', color:'lavender', title:'Danse & mouvement', text:'Ton corps adore bouger pendant l\'ovulation. La danse, le yoga dynamique ou le pilates maximisent ton bien-être hormonal.' },
+  { phase:'ovulation', icon:'🥚', color:'lavender', title:'Signes d\'ovulation', text:'Pertes claires et filantes (type blanc d\'œuf), légère douleur au côté (Mittelschmerz), hausse de 0.2°C de ta température basale.' },
+  { phase:'ovulation', icon:'🧘‍♀️', color:'lavender', title:'Méditation pleine conscience', text:'Prends 10 minutes pour te connecter à ton corps. L\'ovulation est un moment de puissance féminine à célébrer.' },
+  { phase:'luteale', icon:'🍫', color:'gold', title:'Envies de sucre : normales !', text:'La progestérone augmente ton métabolisme de 300 cal/j. Mange du chocolat noir 70%+, des fruits secs et des amandes pour gérer les fringales sainement.' },
+  { phase:'luteale', icon:'💆‍♀️', color:'gold', title:'Gestion du SPM', text:'Vitamine B6, magnésium et calcium réduisent les symptômes du syndrome prémenstruel. Commence 10 jours avant tes règles.' },
+  { phase:'luteale', icon:'📔', color:'gold', title:'Journal de gratitude', text:'L\'humeur peut fluctuer. Écrire 3 choses positives chaque soir régule le cortisol et stabilise l\'humeur naturellement.' },
+  { phase:'luteale', icon:'🏊‍♀️', color:'gold', title:'Sports doux', text:'Natation, yoga, pilates doux — écoute ton corps qui ralentit. Forcer pendant la phase lutéale peut aggraver la fatigue.' },
+  { phase:'luteale', icon:'🫖', color:'gold', title:'Tisane chasteberry', text:'La plante Vitex agnus-castus équilibre les hormones en phase lutéale. En cure de 3 mois, elle réduit les symptômes du SPM.' },
+  { phase:'general', icon:'💧', color:'peach', title:'Hydratation essentielle', text:'Bois 1.5 à 2L d\'eau par jour. En période de règles, ton corps perd du fer et des électrolytes — l\'eau aide à les renouveler.' },
+  { phase:'general', icon:'🌙', color:'peach', title:'Sommeil synchronisé', text:'Ton cycle hormonal influence ton sommeil. Couche-toi à heures fixes et crée un rituel du soir (infusion, lecture, écrans off) pour une meilleure qualité.' },
+  { phase:'general', icon:'📱', color:'peach', title:'Tracker ton cycle', text:'Suivre ton cycle pendant 3 mois te permet de mieux anticiper tes émotions, ton énergie et tes besoins. La connaissance de soi c\'est le pouvoir.' },
+  { phase:'general', icon:'🌿', color:'peach', title:'Magnésium quotidien', text:'Le magnésium est l\'oligo-élément féminin par excellence. Il réduit les crampes, l\'anxiété et améliore le sommeil. 300mg/j recommandés.' },
+  { phase:'general', icon:'❤️', color:'peach', title:'Écoute ton corps', text:'Chaque cycle est unique. Si tu ressens des douleurs intenses ou des irrégularités importantes, consulte un·e gynécologue. Prendre soin de soi, c\'est prioritaire.' },
+];
+
+function renderTips(filter = 'all') {
+  const grid = document.getElementById('tipsGrid');
+  const filtered = filter === 'all' ? tips : tips.filter(t => t.phase === filter);
+  grid.innerHTML = filtered.map(t => `
+    <div class="tip-card ${t.color}" style="animation: fadeUp 0.4s ease both">
+      <div class="tip-icon">${t.icon}</div>
+      <div class="tip-phase">${{regles:'🌺 Règles', folliculaire:'🌱 Folliculaire', ovulation:'✨ Ovulation', luteale:'🍂 Lutéale', general:'💆 Bien-être'}[t.phase]}</div>
+      <div class="tip-title">${t.title}</div>
+      <div class="tip-text">${t.text}</div>
+    </div>
+  `).join('');
+}
+
+function filterTips(phase, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTips(phase);
+}
+
+function addDays(date, days) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + days);
+  return d;
+}
+
+function formatDate(date) {
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+}
+
+function formatDateShort(date) {
+  return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function diffDays(a, b) {
+  return Math.round((b - a) / (1000 * 60 * 60 * 24));
+}
+
+function calculateCycle() {
+  const input = document.getElementById('lastPeriodInput').value;
+  if (!input) { showNotif('🌸 Entre la date de tes dernières règles !'); return; }
+
+  cycleData.lastPeriod = new Date(input + 'T00:00:00');
+  cycleData.cycleLength = parseInt(document.getElementById('cycleLength').value);
+  cycleData.periodLength = parseInt(document.getElementById('periodLength').value);
+
+  // Generate 3 months of period dates
+  cycleData.periodDates = [];
+  cycleData.fertileDates = [];
+  let ovuls = [];
+
+  for (let i = 0; i < 4; i++) {
+    const start = addDays(cycleData.lastPeriod, i * cycleData.cycleLength);
+    for (let d = 0; d < cycleData.periodLength; d++) {
+      cycleData.periodDates.push(addDays(start, d).toDateString());
+    }
+    const ovul = addDays(start, cycleData.cycleLength - 14);
+    ovuls.push(ovul);
+    for (let f = -4; f <= 1; f++) {
+      cycleData.fertileDates.push(addDays(ovul, f).toDateString());
+    }
+  }
+
+  // Next period after today
+  let nextPeriod = new Date(cycleData.lastPeriod);
+  while (nextPeriod <= today) {
+    nextPeriod = addDays(nextPeriod, cycleData.cycleLength);
+  }
+
+  const nextOvul = addDays(nextPeriod, -(cycleData.cycleLength - (cycleData.cycleLength - 14)));
+  const nextOvulReal = addDays(nextPeriod, -14);
+
+  document.getElementById('nextPeriodDate').textContent = formatDate(nextPeriod);
+  document.getElementById('nextPeriodDays').textContent = `J-${diffDays(today, nextPeriod)}`;
+  document.getElementById('ovulationDate').textContent = formatDate(nextOvulReal);
+  const ovulDiff = diffDays(today, nextOvulReal);
+  document.getElementById('ovulDays').textContent = ovulDiff > 0 ? `J-${ovulDiff}` : ovulDiff === 0 ? 'Auj. !' : `J+${Math.abs(ovulDiff)}`;
+  const fertileStart = addDays(nextOvulReal, -4);
+  const fertileEnd = addDays(nextOvulReal, 1);
+  document.getElementById('fertileWindow').textContent = `${formatDate(fertileStart)} → ${formatDate(fertileEnd)}`;
+  document.getElementById('cycleDurationDisplay').textContent = `${cycleData.cycleLength} jours`;
+
+  // Current phase
+  const currentCycleStart = addDays(nextPeriod, -cycleData.cycleLength);
+  const dayOfCycle = diffDays(currentCycleStart, today);
+  const pct = Math.min(100, Math.max(0, (dayOfCycle / cycleData.cycleLength) * 100));
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  let phase, emoji, desc;
+  if (dayOfCycle <= cycleData.periodLength) {
+    phase = 'Phase Menstruelle'; emoji = '🌺'; desc = 'Repose-toi et prends soin de toi';
+  } else if (dayOfCycle <= cycleData.cycleLength - 16) {
+    phase = 'Phase Folliculaire'; emoji = '🌱'; desc = 'Énergie montante, créativité au top';
+  } else if (dayOfCycle <= cycleData.cycleLength - 12) {
+    phase = 'Ovulation'; emoji = '✨'; desc = 'Pic de vitalité et confiance';
+  } else {
+    phase = 'Phase Lutéale'; emoji = '🍂'; desc = 'Tourne-toi vers l\'intérieur';
+  }
+  document.getElementById('phaseName').textContent = phase;
+  document.getElementById('phaseDesc').textContent = desc;
+  document.querySelector('.phase-emoji').textContent = emoji;
+
+  renderCalendar();
+  showNotif('✨ Ton cycle a été calculé avec succès !');
+}
+
+function renderCalendar() {
+  const firstDay = new Date(currentYear, currentMonth, 1);
+  const lastDay = new Date(currentYear, currentMonth + 1, 0);
+  let startDow = firstDay.getDay(); // 0=Sun
+  if (startDow === 0) startDow = 7;
+  startDow--; // Monday first
+
+  const months = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  document.getElementById('calTitle').textContent = `${months[currentMonth]} ${currentYear}`;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  for (let i = 0; i < startDow; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'cal-day empty';
+    grid.appendChild(empty);
+  }
+
+  for (let d = 1; d <= lastDay.getDate(); d++) {
+    const date = new Date(currentYear, currentMonth, d);
+    const ds = date.toDateString();
+    const cell = document.createElement('div');
+    cell.className = 'cal-day';
+    cell.textContent = d;
+
+    if (ds === today.toDateString()) cell.classList.add('today');
+    if (cycleData.periodDates.includes(ds)) cell.classList.add('period');
+    else if (cycleData.fertileDates.includes(ds) && !cycleData.periodDates.includes(ds)) {
+      // Check if it's the ovulation day
+      const isOvul = cycleData.fertileDates.filter((fd, i) => {
+        // ovulation days are indices 4 in each group of 6
+        return fd === ds;
+      });
+      // Simple: check if any ovulation falls on this date
+      let isOvDay = false;
+      let tmpDate = new Date(cycleData.lastPeriod);
+      for (let i = 0; i < 4; i++) {
+        const ov = addDays(tmpDate, i * cycleData.cycleLength + cycleData.cycleLength - 14);
+        if (ov.toDateString() === ds) { isOvDay = true; break; }
+      }
+      if (isOvDay) cell.classList.add('ovulation');
+      else cell.classList.add('fertile');
+    }
+
+    grid.appendChild(cell);
+  }
+}
+
+function prevMonth() {
+  currentMonth--;
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  renderCalendar();
+}
+function nextMonth() {
+  currentMonth++;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  renderCalendar();
+}
+
+function showNotif(msg) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 3000);
+}
+
+function getMoonPhase() {
+  const phases = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+  const cycle = 29.5;
+  const known = new Date('2000-01-06');
+  const diff = (today - known) / (1000*60*60*24);
+  const idx = Math.floor((diff % cycle) / cycle * 8);
+  return phases[idx];
+}
+
+// Init
+document.getElementById('moonDisplay').textContent = getMoonPhase();
+renderCalendar();
+renderTips();
+
+// Set default date to today
+const todayStr = today.toISOString().split('T')[0];
+document.getElementById('lastPeriodInput').value = todayStr;
+</script>
+</body>
+</html>
